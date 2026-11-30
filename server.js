@@ -43,6 +43,52 @@ app.post("/api/services", async (req, res) => {
   }
 });
 
+// Obtener todos los productos
+app.get("/api/products", async (req, res) => {
+  try {
+    const [rows] = await pool.query("SELECT * FROM products");
+    res.json(rows);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Crear un producto nuevo
+app.post("/api/products", async (req, res) => {
+  const { name, description, price, stock, image_url, brand_id, category_id } =
+    req.body;
+
+  try {
+    const [result] = await pool.query(
+      `INSERT INTO products 
+        (name, description, price, stock, image_url, brand_id, category_id) 
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        name,
+        description ?? null,
+        price,
+        stock ?? 0,
+        image_url ?? null,
+        brand_id,
+        category_id,
+      ]
+    );
+
+    res.status(201).json({
+      id: result.insertId,
+      name,
+      description: description ?? null,
+      price,
+      stock: stock ?? 0,
+      image_url: image_url ?? null,
+      brand_id,
+      category_id,
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 const port = Number(process.env.PORT || 3000);
 app.listen(port, () => {
   console.log(`API MotorTeck escuchando en http://localhost:${port}`);
